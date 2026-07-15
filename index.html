@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contador.tools — Ferramentas gratuitas para contadores</title>
+<meta name="description" content="Ferramentas gratuitas para o dia a dia do contador: apuração de DIFAL, ICMS ST e antecipação a partir do XML da NF-e. Tudo roda no seu navegador.">
+<style>
+  :root {
+    --azul: #1a56a8; --azul-escuro: #12447e; --azul-noite: #0c2d52;
+    --verde: #1d7a3f; --cinza: #5b6572; --fundo: #f2f5f9; --borda: #d7dee8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--fundo); color: #1c2530; }
+
+  /* topo */
+  .topo { background: var(--azul-noite); color: #fff; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .marca { font-size: 1.25rem; font-weight: 800; letter-spacing: -.5px; display: flex; align-items: center; gap: 9px; text-decoration: none; color: #fff; }
+  .marca .simbolo { background: var(--verde); border-radius: 8px; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.05rem; }
+  .marca span.ponto { color: #7fd49b; }
+  .topo nav { display: flex; gap: 18px; }
+  .topo nav a { color: #cfe0f5; text-decoration: none; font-size: .95rem; }
+  .topo nav a:hover { color: #fff; }
+
+  /* hero */
+  .hero { background: linear-gradient(160deg, var(--azul-escuro), var(--azul) 70%); color: #fff; text-align: center; padding: 64px 20px 76px; }
+  .hero h1 { font-size: clamp(1.7rem, 4.5vw, 2.6rem); max-width: 760px; margin: 0 auto; line-height: 1.25; }
+  .hero p { margin: 18px auto 0; max-width: 640px; font-size: 1.1rem; opacity: .92; }
+  .hero .selo { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 7px 16px; font-size: .9rem; margin-top: 26px; }
+  .hero .cta { margin-top: 30px; }
+  .hero .cta a { display: inline-block; background: var(--verde); color: #fff; font-weight: 700; text-decoration: none; padding: 14px 30px; border-radius: 10px; font-size: 1.05rem; }
+  .hero .cta a:hover { background: #16612f; }
+
+  main { max-width: 1050px; margin: 0 auto; padding: 0 20px 60px; }
+  section h2 { text-align: center; font-size: 1.55rem; color: var(--azul-noite); margin: 56px 0 8px; }
+  section .sub { text-align: center; color: var(--cinza); max-width: 620px; margin: 0 auto 30px; }
+
+  /* cards de ferramentas */
+  .ferramentas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; margin-top: -42px; }
+  .card { background: #fff; border: 1px solid var(--borda); border-radius: 14px; padding: 28px; display: flex; flex-direction: column; box-shadow: 0 6px 18px rgba(12,45,82,.08); }
+  .card .icone { font-size: 2.1rem; }
+  .card h3 { margin-top: 12px; font-size: 1.25rem; color: var(--azul-noite); }
+  .card .tagline { color: var(--verde); font-weight: 700; font-size: .88rem; margin-top: 2px; }
+  .card p { color: #37414d; margin-top: 12px; font-size: .96rem; line-height: 1.55; }
+  .card ul { margin: 14px 0 0 18px; color: #37414d; font-size: .93rem; line-height: 1.7; }
+  .card .abrir { margin-top: 22px; display: inline-block; text-align: center; background: var(--azul); color: #fff; font-weight: 700; text-decoration: none; padding: 13px 20px; border-radius: 9px; }
+  .card .abrir:hover { background: var(--azul-escuro); }
+  .card .rodape-card { margin-top: auto; }
+
+  /* qual usar */
+  .guia { background: #fff; border: 1px solid var(--borda); border-radius: 14px; overflow: hidden; }
+  .guia .linha { display: flex; gap: 14px; padding: 18px 22px; align-items: flex-start; }
+  .guia .linha + .linha { border-top: 1px solid #eceff4; }
+  .guia .pergunta { font-weight: 700; color: var(--azul-noite); min-width: 0; flex: 1.2; }
+  .guia .resposta { flex: 1; color: #37414d; }
+  .guia .resposta a { color: var(--azul); font-weight: 700; text-decoration: none; }
+  .guia .resposta a:hover { text-decoration: underline; }
+  @media (max-width: 640px) { .guia .linha { flex-direction: column; gap: 6px; } }
+
+  /* privacidade */
+  .privacidade { display: flex; align-items: center; justify-content: center; gap: 12px; background: #e6f4ea; border: 1px solid #bfe3cb; color: #14532d; border-radius: 12px; padding: 16px 20px; margin-top: 48px; font-size: .97rem; flex-wrap: wrap; text-align: center; }
+
+  footer { background: var(--azul-noite); color: #b9cce4; text-align: center; padding: 26px 20px; font-size: .88rem; line-height: 1.7; }
+  footer a { color: #7fd49b; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <a class="marca" href="/"><span class="simbolo">🧮</span>Contador<span class="ponto">.</span>tools</a>
+  <nav>
+    <a href="#ferramentas">Ferramentas</a>
+    <a href="#qual-usar">Qual eu uso?</a>
+    <a href="https://github.com/duperez" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Ferramentas gratuitas para o dia a dia do contador</h1>
+  <p>Arraste os XMLs das notas fiscais e receba a apuração pronta — DIFAL, ICMS ST e antecipação. Sem instalar nada, sem cadastro.</p>
+  <div class="selo">🔒 Seus arquivos não saem do seu computador</div>
+  <div class="cta"><a href="#ferramentas">Ver as ferramentas ↓</a></div>
+</section>
+
+<main>
+  <section id="ferramentas">
+    <div class="ferramentas">
+      <div class="card">
+        <div class="icone">📊</div>
+        <h3>Apuração DIFAL</h3>
+        <div class="tagline">XML da NF-e → planilha Excel pronta</div>
+        <p>Para fechar rápido o DIFAL das compras interestaduais: arraste os XMLs e baixe a planilha de apuração no formato que você já usa.</p>
+        <ul>
+          <li>Alíquota interestadual (7%/12%) automática por origem e destino</li>
+          <li>Notas internas identificadas (sem DIFAL)</li>
+          <li>Planilha com fórmulas, filtros e totais</li>
+        </ul>
+        <div class="rodape-card"><a class="abrir" href="/apuracao-difal/">Abrir Apuração DIFAL →</a></div>
+      </div>
+
+      <div class="card">
+        <div class="icone">🧾</div>
+        <h3>Apurador ICMS ST</h3>
+        <div class="tagline">ST, antecipação e DIFAL item a item, por NCM</div>
+        <p>Para escritórios com clientes do Simples Nacional que compram de outros estados para revender: análise completa, item por item.</p>
+        <ul>
+          <li>Classifica cada item pelo NCM e aponta o tratamento correto</li>
+          <li>ST retida, MVA ajustada, antecipação parcial e DIFAL</li>
+          <li>Memória de cálculo auditável e resumo por cliente/competência</li>
+        </ul>
+        <div class="rodape-card"><a class="abrir" href="/apurador-icms/">Abrir Apurador ICMS ST →</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="qual-usar">
+    <h2>Qual ferramenta eu uso?</h2>
+    <p class="sub">As duas partem do XML da NF-e — a diferença é a profundidade da análise.</p>
+    <div class="guia">
+      <div class="linha">
+        <div class="pergunta">Só preciso da planilha de DIFAL do mês, nota a nota, para conferir e recolher?</div>
+        <div class="resposta">Use a <a href="/apuracao-difal/">Apuração DIFAL</a> — em um minuto você tem o Excel pronto.</div>
+      </div>
+      <div class="linha">
+        <div class="pergunta">Meu cliente é do Simples Nacional e revende mercadoria comprada de fora do estado?</div>
+        <div class="resposta">Use o <a href="/apurador-icms/">Apurador ICMS ST</a> — ele decide, item a item, se é ST, antecipação ou DIFAL, e mostra a conta.</div>
+      </div>
+      <div class="linha">
+        <div class="pergunta">Preciso conferir se o fornecedor calculou a ST certo na nota?</div>
+        <div class="resposta">Também é o <a href="/apurador-icms/">Apurador ICMS ST</a> — ele recalcula a ST destacada e aponta divergências.</div>
+      </div>
+      <div class="linha">
+        <div class="pergunta">O item é para uso/consumo ou ativo imobilizado?</div>
+        <div class="resposta">Qualquer uma calcula o DIFAL — o <a href="/apurador-icms/">Apurador</a> faz por item; a <a href="/apuracao-difal/">Apuração</a>, pelo total da nota.</div>
+      </div>
+    </div>
+
+    <div class="privacidade">
+      <span>🔒</span>
+      <span><b>Privacidade por padrão:</b> as duas ferramentas rodam 100% no seu navegador. Nenhum XML, valor ou dado de cliente é enviado para servidor.</span>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Contador.tools — ferramentas de apoio à apuração. Os cálculos são estimativas: confira sempre a legislação vigente do seu estado.<br>
+  Código aberto no <a href="https://github.com/duperez" target="_blank" rel="noopener">GitHub</a>.
+</footer>
+
+</body>
+</html>
